@@ -78,3 +78,36 @@ for (const host of HOST_RULES) {
     });
   });
 }
+
+test.describe("reddit at 'none'", () => {
+  const fixture = pathToFileURL(resolve("e2e/fixtures/reddit.html")).href;
+
+  async function render(page: import("@playwright/test").Page, pathname: string): Promise<void> {
+    const plan = planPage("www.reddit.com", pathname, settingsAt("none"));
+    await page.goto(fixture);
+    await page.evaluate(
+      ([cssText, attr, kind]) => {
+        document.documentElement.setAttribute(attr, kind);
+        const style = document.createElement("style");
+        style.textContent = cssText;
+        document.documentElement.appendChild(style);
+      },
+      [plan.feedCss, PATH_ATTR, plan.path] as const
+    );
+  }
+
+  test("home hides the Popular and All links but keeps the page and the Home link", async ({ page }) => {
+    await render(page, "/");
+    await expect(page.locator('a[href="/r/popular/"]')).toBeHidden();
+    await expect(page.locator('a[href="/r/all/"]')).toBeHidden();
+    await expect(page.locator('nav a[href="/"]')).toBeVisible();
+    // The feed inside it is hidden at any intensity, so check main's own style.
+    expect(await page.locator("main").evaluate((el) => getComputedStyle(el).display)).not.toBe("none");
+  });
+
+  test("r/popular hides the whole page", async ({ page }) => {
+    await render(page, "/r/popular/");
+    await expect(page.locator("html")).toHaveAttribute(PATH_ATTR, "explore");
+    expect(await page.locator("main").evaluate((el) => getComputedStyle(el).display)).toBe("none");
+  });
+});

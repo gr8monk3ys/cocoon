@@ -20,7 +20,7 @@ at the real URL, as `e2e/extension.spec.ts` does.
 | Opened post stays visible | instagram.com/p/… | Open a single post | The post is shown and no warning banner appears |
 | Dismiss the feed banner | Banner at the top of a supported site | Click **Dismiss** | The banner disappears for the rest of that page |
 | "Layout changed" warning | Banner on a supported site | Visit a supported site whose page has no feed Cocoon recognises | Banner reads "Cocoon: couldn't find this site's feed to filter — the page layout may have changed." |
-| Feed intensity | Popup → Feed intensity; Settings → Feature toggles | Pick Full / Limited / None | None also hides Reels/Stories/Explore-style links (e.g. Instagram's Reels link); Full shows everything |
+| Feed intensity | Popup → Feed intensity; Settings → Feature toggles | Pick Full / Limited / None | None also hides Reels/Stories/Explore-style links and pages (e.g. Instagram's Reels link, Reddit's Popular and All links and pages); Full shows everything |
 | Profile presets | Popup → Profile; Settings → Profile presets | Pick ADHD, Autism, Anxiety or Custom | The other controls switch to that profile's values (e.g. Anxiety turns dark mode on and the feed to Full) |
 | Dark mode | Popup or Settings → Dark mode | Tick the box | The open site's colours invert (photos and video keep theirs) |
 | Reduce motion | Popup or Settings → Reduce motion | Tick the box (on by default) | Animations and transitions stop on supported sites |
