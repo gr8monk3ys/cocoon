@@ -59,7 +59,13 @@ describe("planPage: which rules are active", () => {
       "ytd-rich-grid-renderer",
       "ytd-browse[page-subtype='home'] #contents"
     ]);
-    expect(selectorsOf(plan("www.reddit.com", "none"))).toEqual(["shreddit-feed"]);
+    expect(selectorsOf(plan("www.reddit.com", "limited"))).toEqual(["shreddit-feed"]);
+    expect(selectorsOf(plan("www.reddit.com", "none"))).toEqual([
+      "shreddit-feed",
+      'a[href="/r/popular/"]',
+      'a[href="/r/all/"]',
+      "main"
+    ]);
     expect(selectorsOf(plan("www.tiktok.com", "limited"))).toEqual(["[data-e2e='recommend-list']"]);
     expect(selectorsOf(plan("www.tiktok.com", "none"))).toEqual([
       "[data-e2e='recommend-list']",
@@ -147,8 +153,21 @@ describe("planPage: page kind", () => {
     expect(plan("www.facebook.com", "limited", pathname).path).toBe(kind);
   });
 
+  it.each([
+    ["/", "home"],
+    ["/r/popular/", "explore"],
+    ["/r/popular/top/", "explore"],
+    ["/r/all/", "explore"],
+    ["/r/all/new/", "explore"],
+    ["/r/allthingsdogs/", "other"],
+    ["/r/popularopinion/", "other"],
+    ["/r/foo/comments/abc/title/", "other"]
+  ] as const)("reddit %s -> %s", (pathname, kind) => {
+    expect(plan("www.reddit.com", "limited", pathname).path).toBe(kind);
+  });
+
   it("treats every non-root path as other on hosts without page prefixes", () => {
-    expect(plan("reddit.com", "limited", "/r/foo/").path).toBe("other");
+    expect(plan("x.com", "limited", "/someuser").path).toBe("other");
     expect(plan("example.com", "limited", "/").path).toBe("home");
   });
 
@@ -163,6 +182,37 @@ describe("planPage: page kind", () => {
     for (const host of SOCIAL_HOSTS) {
       expect(plan(host, "none").checkableRules.some((r) => r.mayBeAbsent), host).toBe(false);
     }
+  });
+});
+
+describe("reddit at the strongest intensity", () => {
+  const ids = (p: PagePlan) => p.activeRules.map((r) => r.id);
+
+  it("hides the Popular and All entry points and pages only at 'none'", () => {
+    const discovery = ["reddit.popularLink", "reddit.allLink", "reddit.discoveryPage"];
+    for (const id of discovery) {
+      expect(ids(plan("www.reddit.com", "limited")), id).not.toContain(id);
+      expect(ids(plan("www.reddit.com", "none")), id).toContain(id);
+    }
+  });
+
+  it("matches the nav links exactly, so a subreddit named r/all... stays visible", () => {
+    const { feedCss } = plan("www.reddit.com", "none");
+    expect(feedCss).toContain('a[href="/r/popular/"] { display: none !important; }');
+    expect(feedCss).toContain('a[href="/r/all/"] { display: none !important; }');
+  });
+
+  it("hides the whole Popular/All page, gated on the explore page kind", () => {
+    expect(plan("www.reddit.com", "none").feedCss).toContain(
+      `html[${PATH_ATTR}="explore"] main { display: none !important; }`
+    );
+  });
+
+  it("checks the page rule for rot on Popular/All but never the nav links", () => {
+    const onPopular = plan("www.reddit.com", "none", "/r/popular/").checkableRules.map((r) => r.id);
+    expect(onPopular).toContain("reddit.discoveryPage");
+    const onHome = plan("www.reddit.com", "none", "/").checkableRules.map((r) => r.id);
+    expect(onHome).toEqual(["reddit.feed"]);
   });
 });
 
