@@ -135,10 +135,13 @@ export function getAdaptiveProfileSuggestion(
     return null;
   }
 
-  const normalized = normalizeHostname(hostname);
-  const domainProfile = settings.adaptive.domainRules[normalized];
-  if (domainProfile) {
-    return domainProfile;
+  // A rule for "instagram.com" covers "www.instagram.com"; the most specific rule wins.
+  const labels = normalizeHostname(hostname).split(".");
+  for (let i = 0; i < labels.length; i++) {
+    const domainProfile = settings.adaptive.domainRules[labels.slice(i).join(".")];
+    if (domainProfile) {
+      return domainProfile;
+    }
   }
 
   const hour = now.getHours();
