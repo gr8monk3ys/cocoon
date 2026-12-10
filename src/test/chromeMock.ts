@@ -27,17 +27,27 @@ export function createChromeMock(options: ChromeMockOptions = {}): ChromeMock {
   const tabs = options.tabs ?? [{ id: 1, url: "https://reddit.com/r/test" }];
   let messageListener: ((message: unknown) => void) | null = null;
   let alarmListener: ((alarm: { name: string }) => void) | null = null;
+  type StorageListener = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => void;
+  const storageListeners = new Set<StorageListener>();
 
   const chromeMock = {
     storage: {
       local: {
         // Honours the key argument, as the real API does.
         get: vi.fn(async (key: string) => ({ [key]: store[key] })),
+        // Like the real API, a write notifies every `storage.onChanged` listener.
         set: vi.fn(async (value: Record<string, unknown>) => {
+          const changes = Object.fromEntries(
+            Object.entries(value).map(([key, newValue]) => [key, { oldValue: store[key], newValue }])
+          );
           Object.assign(store, value);
+          storageListeners.forEach((listener) => listener(changes, "local"));
         })
       },
-      onChanged: { addListener: vi.fn() }
+      onChanged: {
+        addListener: vi.fn((cb: StorageListener) => storageListeners.add(cb)),
+        removeListener: vi.fn((cb: StorageListener) => storageListeners.delete(cb))
+      }
     },
     tabs: {
       query: vi.fn(async () => tabs),

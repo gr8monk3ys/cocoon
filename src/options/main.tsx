@@ -50,7 +50,18 @@ function OptionsApp(): React.JSX.Element {
   const [scenarioMinutes, setScenarioMinutes] = useState<number>(30);
 
   useEffect(() => {
-    void getSettings().then(setSettings);
+    const refresh = (): void => {
+      void getSettings().then(setSettings);
+    };
+    // The popup writes settings while this page stays open; edits here must start from the stored copy.
+    const onStorageChanged = (changes: Record<string, chrome.storage.StorageChange>, areaName: string): void => {
+      if (areaName === "local" && changes.settings) {
+        refresh();
+      }
+    };
+    refresh();
+    chrome.storage.onChanged.addListener(onStorageChanged);
+    return () => chrome.storage.onChanged.removeListener(onStorageChanged);
   }, []);
 
   useEffect(() => {
