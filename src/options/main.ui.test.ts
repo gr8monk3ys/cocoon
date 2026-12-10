@@ -91,6 +91,22 @@ describe("options ui flows", () => {
     expect(alert.textContent).toContain("never match");
   });
 
+  it("does not overwrite a change made elsewhere (e.g. the popup) with stale state", async () => {
+    await import("./main");
+    const hostnameInput = fromAny<HTMLInputElement, unknown>(await screen.findByLabelText("Hostname"));
+    await userEvent.type(hostnameInput, "reddit.com");
+    await clickNthButton("Save", 1);
+    await screen.findByText("reddit.com");
+
+    // The popup writes while this page stays open.
+    await chrome.storage.local.set({ settings: { ...stored(), darkMode: true } });
+
+    await clickNthButton("Remove", 0);
+    await screen.findByText("No per-site overrides yet.");
+    expect(stored().siteFeedCleanerOverrides).toEqual({});
+    expect(stored().darkMode).toBe(true);
+  });
+
   it("has no obvious accessibility violations", async () => {
     await import("./main");
     await screen.findByText("Cocoon Settings");
