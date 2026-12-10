@@ -133,6 +133,19 @@ describe("adaptive suggestions and scenarios", () => {
     expect(getAdaptiveProfileSuggestion(settings, "reddit.com")).toBe("autism");
   });
 
+  it("applies a bare-domain rule to its subdomains, most specific rule first", () => {
+    let settings = applyProfile("adhd");
+    settings = { ...settings, adaptive: { ...settings.adaptive, enabled: true } };
+    settings = upsertDomainRule(settings, "instagram.com", "autism");
+
+    expect(getAdaptiveProfileSuggestion(settings, "www.instagram.com")).toBe("autism");
+    expect(getAdaptiveProfileSuggestion(settings, "notinstagram.com")).toBeNull();
+
+    settings = upsertDomainRule(settings, "m.instagram.com", "anxiety");
+    expect(getAdaptiveProfileSuggestion(settings, "m.instagram.com")).toBe("anxiety");
+    expect(getAdaptiveProfileSuggestion(settings, "www.instagram.com")).toBe("autism");
+  });
+
   it("suggests profile from schedule rule", () => {
     let settings = applyProfile("adhd");
     settings = { ...settings, adaptive: { ...settings.adaptive, enabled: true } };
