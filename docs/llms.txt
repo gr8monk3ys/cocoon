@@ -1,0 +1,27 @@
+# Cocoon
+
+> Cocoon is a free, privacy-first Chrome extension that softens social feeds, reduces sensory load and offers a grounding tool, for neurodivergent and mental health needs. Everything stays on your device.
+
+## What it does
+
+- Profile presets: ADHD, Autism, Anxiety and Custom starting points you fully control. They are presets, not diagnoses or treatment plans.
+- Feed cleaner: hides algorithmic feed surfaces on supported social sites, with per-site overrides.
+- Sensory controls: lightweight dark mode and reduced motion, applied only where you ask.
+- Grounding tool: a motion-free breathing timer and a 5-4-3-2-1 grounding flow, one click away.
+- Scenario switches: focus, low-stimulation, calm-reset and social-guardrail modes that expire on a timer you pick.
+- Private by design: no accounts, no analytics, no cloud. Settings live in chrome.storage.local.
+
+Supported sites: x.com / twitter.com, facebook.com, instagram.com, youtube.com, reddit.com and tiktok.com.
+
+## Status and price
+
+Free and open source. Not on the Chrome Web Store yet; it installs unpacked from source (see Support).
+
+## Pages
+
+- [Home](https://cocoon.lscaturchio.xyz/)
+- [Privacy policy](https://cocoon.lscaturchio.xyz/privacy/)
+- [Support and install](https://cocoon.lscaturchio.xyz/support/)
+- [Source code](https://github.com/gr8monk3ys/cocoon)
+
+Made by Lorenzo Scaturchio (https://lscaturchio.xyz)
