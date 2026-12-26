@@ -3,8 +3,7 @@ import type { HostRules } from "./types";
 export const REDDIT_RULES: HostRules = {
   host: "reddit.com",
   pages: {
-    // Trailing slash on purpose: "/r/all" alone would also claim r/allthings….
-    explore: ["/r/popular/", "/r/all/"]
+    explore: ["/r/popular", "/r/all"]
   },
   rules: [
     {
@@ -18,7 +17,8 @@ export const REDDIT_RULES: HostRules = {
       // because that matches the single post on a comments page too — hiding
       // the exact post the user just opened. `shreddit-feed` is absent on post
       // pages, so it stays correctly scoped to feed surfaces on its own.
-      selector: "shreddit-feed"
+      selector: "shreddit-feed",
+      expectedOn: ["home", "explore"]
     },
     {
       id: "reddit.popularLink",

@@ -3,7 +3,8 @@ import type { FeedIntensity } from "../lib/types";
 /**
  * Coarse page classification used to scope rules. A host declares which path
  * prefixes map to which kind (see `HostRules.pages`); "/" is always `home` and
- * anything unlisted is `other`.
+ * anything unlisted is `other`. A prefix matches whole path segments, so
+ * "/explore" covers "/explore/tags" and never the profile "/explorecanada".
  */
 export type PageKind = "home" | "reels" | "explore" | "stories" | "watch" | "post" | "other";
 
@@ -36,6 +37,13 @@ export interface FeedRule {
   /** Restrict the rule to these page kinds. Omit = every page on the host. */
   paths?: PageKind[];
   /**
+   * Page kinds where matching nothing means rot, when that is narrower than
+   * where the rule hides. A hide rule can safely stay on for the whole host
+   * while the feed itself only ever exists on some pages; without this, every
+   * opened post would be reported as a changed layout. Omit = same as `paths`.
+   */
+  expectedOn?: PageKind[];
+  /**
    * True when matching nothing is normal (legacy-layout fallbacks, surfaces
    * only some accounts see). Selector-rot detection ignores these rules.
    */
@@ -49,8 +57,8 @@ export interface HostRules {
   host: string;
   /** Other domains that serve the same site with the same markup. */
   aliases?: string[];
-  /** Path prefixes per page kind. "/" is always `home`; unlisted paths are `other`. */
-  pages?: Partial<Record<Exclude<PageKind, "home" | "other">, string[]>>;
+  /** Path prefixes per page kind, no trailing slash. "/" is always `home`; unlisted paths are `other`. */
+  pages?: Partial<Record<Exclude<PageKind, "other">, string[]>>;
   rules: FeedRule[];
 }
 

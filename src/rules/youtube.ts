@@ -10,13 +10,16 @@ export const YOUTUBE_RULES: HostRules = {
       id: "youtube.homeGrid",
       label: "Home recommendations grid",
       intensity: "limited",
-      selector: "ytd-rich-grid-renderer"
+      selector: "ytd-rich-grid-renderer",
+      // Channel pages use the same grid for the videos the user went there for.
+      paths: ["home"]
     },
     {
       id: "youtube.homeContents",
       label: "Home page contents",
       intensity: "none",
-      selector: "ytd-browse[page-subtype='home'] #contents"
+      selector: "ytd-browse[page-subtype='home'] #contents",
+      paths: ["home"]
     },
     {
       id: "youtube.shortsShelf",

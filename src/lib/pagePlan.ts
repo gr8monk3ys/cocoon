@@ -61,7 +61,7 @@ function classifyPath(host: HostRules | undefined, pathname: string): PageKind {
     return "home";
   }
   for (const [kind, prefixes] of Object.entries(host?.pages ?? {})) {
-    if (prefixes?.some((prefix) => pathname.startsWith(prefix))) {
+    if (prefixes?.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))) {
       return kind as PageKind;
     }
   }
@@ -138,8 +138,9 @@ export function planPage(hostname: string, pathname: string, settings: CocoonSet
     feedCss,
     feedCssRuleCount: activeRules.reduce((n, rule) => n + (rule.paths?.length || 1), 0),
     activeRules,
-    checkableRules: activeRules.filter(
-      (rule) => !rule.mayBeAbsent && (!rule.paths || rule.paths.includes(path))
-    )
+    checkableRules: activeRules.filter((rule) => {
+      const expectedOn = rule.expectedOn ?? rule.paths;
+      return !rule.mayBeAbsent && (!expectedOn || expectedOn.includes(path));
+    })
   };
 }
