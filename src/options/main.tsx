@@ -5,12 +5,14 @@ import {
   applyProfile,
   applyScenario,
   commitSettings,
+  endScenario,
   getSettings,
   manualEdit,
   normalizeHostname,
   removeDomainRule,
   removeScheduleRule,
   removeSiteFeedCleanerOverride,
+  resetEverything,
   upsertDomainRule,
   upsertScheduleRule,
   updateSiteFeedCleanerOverride
@@ -22,6 +24,7 @@ import type {
   FeedIntensity,
   ScenarioType
 } from "../lib/types";
+import { ActiveScenarioNote } from "../ui/ActiveScenario";
 import { SCENARIOS, SCENARIO_DURATIONS } from "../ui/scenarios";
 import "../ui/theme.css";
 
@@ -47,6 +50,7 @@ function OptionsApp(): React.JSX.Element {
   const [domainRuleError, setDomainRuleError] = useState("");
   const [scheduleRule, setScheduleRule] = useState<AdaptiveScheduleRule>({ startHour: 18, endHour: 23, profile: "anxiety" });
   const [scheduleError, setScheduleError] = useState("");
+  const [confirmingReset, setConfirmingReset] = useState(false);
   const [scenarioMinutes, setScenarioMinutes] = useState<number>(30);
 
   useEffect(() => {
@@ -79,6 +83,12 @@ function OptionsApp(): React.JSX.Element {
 
   const update = async (next: CocoonSettings): Promise<void> => {
     setSettings(await commitSettings(next));
+    setSaved(true);
+  };
+
+  const reset = async (): Promise<void> => {
+    setSettings(await resetEverything());
+    setConfirmingReset(false);
     setSaved(true);
   };
 
@@ -221,6 +231,7 @@ function OptionsApp(): React.JSX.Element {
 
       <section className="card">
         <h2>Scenario quick-switches</h2>
+        <ActiveScenarioNote settings={settings} onEnd={() => void update(endScenario(settings))} />
         <label className="field">
           Scenario length
           <select
@@ -391,6 +402,28 @@ function OptionsApp(): React.JSX.Element {
               </li>
             ))}
           </ul>
+        )}
+      </section>
+
+      <section className="card">
+        <h2>Your data</h2>
+        <p className="site-line">
+          Cocoon keeps your settings, and which sites have already shown you a notice, on this device only. A reset
+          erases both and goes back to the ADHD preset.
+        </p>
+        {confirmingReset ? (
+          <div className="button-grid two-col">
+            <button type="button" className="btn btn-primary" onClick={() => void reset()}>
+              Yes, reset everything
+            </button>
+            <button type="button" className="btn" autoFocus onClick={() => setConfirmingReset(false)}>
+              Keep my settings
+            </button>
+          </div>
+        ) : (
+          <button type="button" className="btn" onClick={() => setConfirmingReset(true)}>
+            Reset Cocoon
+          </button>
         )}
       </section>
 

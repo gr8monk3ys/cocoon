@@ -162,6 +162,8 @@ describe("planPage: page kind", () => {
     ["/explore/tags/cats/", "explore"],
     ["/stories/someuser/1/", "stories"],
     ["/p/DajV-LAJWVE/", "post"],
+    ["/explorecanada/", "other"],
+    ["/reelsbysam/", "other"],
     ["/someuser/", "other"],
     ["/direct/inbox/", "other"]
   ] as const)("instagram %s -> %s", (pathname, kind) => {
@@ -171,6 +173,8 @@ describe("planPage: page kind", () => {
   it.each([
     ["/", "home"],
     ["/reel/123456", "reels"],
+    ["/reels/", "reels"],
+    ["/watchmaker", "other"],
     ["/stories/123/", "stories"],
     ["/watch/", "watch"],
     ["/watch", "watch"],
@@ -184,6 +188,7 @@ describe("planPage: page kind", () => {
     ["/", "home"],
     ["/r/popular/", "explore"],
     ["/r/popular/top/", "explore"],
+    ["/r/all", "explore"],
     ["/r/all/", "explore"],
     ["/r/all/new/", "explore"],
     ["/r/allthingsdogs/", "other"],
@@ -200,6 +205,41 @@ describe("planPage: page kind", () => {
     ["/@somechannel/videos", "other"]
   ] as const)("youtube %s -> %s", (pathname, kind) => {
     expect(plan("www.youtube.com", "limited", pathname).path).toBe(kind);
+  });
+
+  it.each([
+    ["/", "home"],
+    ["/home", "home"],
+    ["/explore", "explore"],
+    ["/homedepot", "other"],
+    ["/someuser/status/123", "other"]
+  ] as const)("x %s -> %s", (pathname, kind) => {
+    expect(plan("x.com", "limited", pathname).path).toBe(kind);
+  });
+
+  it.each([
+    ["x.com", "/someuser/status/123"],
+    ["www.youtube.com", "/watch"],
+    ["www.youtube.com", "/@somechannel/videos"],
+    ["www.reddit.com", "/r/foo/comments/abc/title/"],
+    ["www.tiktok.com", "/@someone/video/123"],
+    ["www.instagram.com", "/p/abc/"]
+  ])("expects no feed on an opened page (%s%s), so no false layout warning", (host, pathname) => {
+    expect(plan(host, "limited", pathname).checkableRules).toEqual([]);
+    expect(plan(host, "none", pathname).checkableRules).toEqual([]);
+  });
+
+  it("still checks for the feed where it lives", () => {
+    for (const [host, pathname] of [["x.com", "/home"], ["www.youtube.com", "/"], ["www.reddit.com", "/r/all/"], ["www.tiktok.com", "/foryou"]] as const) {
+      expect(plan(host, "limited", pathname).checkableRules.length, host).toBeGreaterThan(0);
+    }
+  });
+
+  it("never hides an opened post on X or a channel's videos on YouTube", () => {
+    const guarded = (host: string, id: string) =>
+      plan(host, "none").activeRules.find((rule) => rule.id === id)?.paths;
+    expect(guarded("x.com", "x.primaryColumn")).toEqual(["home", "explore"]);
+    expect(guarded("www.youtube.com", "youtube.homeGrid")).toEqual(["home"]);
   });
 
   it("treats every non-root path as other on hosts without page prefixes", () => {
@@ -328,7 +368,7 @@ describe("rule definitions", () => {
   it("every page kind a rule targets is classifiable on its host", () => {
     for (const host of HOST_RULES) {
       for (const rule of host.rules) {
-        for (const kind of rule.paths ?? []) {
+        for (const kind of [...(rule.paths ?? []), ...(rule.expectedOn ?? [])]) {
           const known = kind === "home" || kind === "other" || host.pages?.[kind] !== undefined;
           expect(known, `${rule.id} targets '${kind}' which ${host.host} never classifies`).toBe(true);
         }

@@ -32,7 +32,8 @@ describe("content grounding accessibility", () => {
     await import("./content");
 
     env.send({ type: "COCOON_APPLY_SETTINGS", payload: { ...NO_FEED_SETTINGS, enableGroundingTool: true } });
-    env.send({ type: "COCOON_OPEN_GROUNDING" });
+    // The popup reads this reply to know the overlay really opened.
+    expect(env.send({ type: "COCOON_OPEN_GROUNDING" })).toBe(true);
 
     const overlay = fromAny<HTMLDivElement, unknown>(document.getElementById("cocoon-grounding"));
     expect(overlay).toBeTruthy();
@@ -71,7 +72,7 @@ describe("content grounding accessibility", () => {
     await import("./content");
 
     env.send({ type: "COCOON_APPLY_SETTINGS", payload: { ...NO_FEED_SETTINGS, enableGroundingTool: false } });
-    env.send({ type: "COCOON_OPEN_GROUNDING" });
+    expect(env.send({ type: "COCOON_OPEN_GROUNDING" })).toBeUndefined();
 
     expect(document.getElementById("cocoon-grounding")).toBeNull();
   });

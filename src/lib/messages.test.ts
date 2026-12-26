@@ -30,6 +30,19 @@ describe("messages", () => {
     expect(chrome.tabs.sendMessage).toHaveBeenCalledTimes(1);
   });
 
+  it("says whether the grounding tool actually opened", async () => {
+    withTabs([{ id: 9 }]);
+    vi.mocked(chrome.tabs.sendMessage).mockImplementation(async () => true);
+    expect(await openGroundingInActiveTab()).toBe(true);
+
+    // No content script on this page: Chrome rejects the send.
+    vi.mocked(chrome.tabs.sendMessage).mockRejectedValue(new Error("Receiving end does not exist."));
+    expect(await openGroundingInActiveTab()).toBe(false);
+
+    withTabs([{}]);
+    expect(await openGroundingInActiveTab()).toBe(false);
+  });
+
   it("reads the active tab's hostname, and null when there isn't one", async () => {
     withTabs([{ id: 1, url: "https://www.reddit.com/r/test" }]);
     expect(await getActiveTabHostname()).toBe("www.reddit.com");

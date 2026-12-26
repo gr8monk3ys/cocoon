@@ -27,6 +27,10 @@ export const settingsStore = {
   },
   async write(settings: CocoonSettings): Promise<void> {
     await chrome.storage.local.set({ [SETTINGS_KEY]: settings });
+  },
+  /** Drops both key-spaces: settings and banner history. */
+  async clearAll(): Promise<void> {
+    await chrome.storage.local.clear();
   }
 };
 

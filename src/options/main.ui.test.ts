@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { screen } from "@testing-library/dom";
 import { axe } from "jest-axe";
 import { createChromeMock } from "../test/chromeMock";
-import type { CocoonSettings } from "../lib/types";
+import { DEFAULT_SETTINGS, type CocoonSettings } from "../lib/types";
 import { fromAny } from "@total-typescript/shoehorn";
 
 // Stored settings deliberately predate `feedIntensity`, `adaptive` and
@@ -193,6 +193,25 @@ describe("options controls persist through the one write path", () => {
     expect(stored().activeScenario?.type).toBe("focus_session");
     expect(stored().activeScenario?.expiresAt).toBeTypeOf("number");
     expect(stored().activeScenario?.previous?.profile).toBe("adhd");
+  });
+
+  it("resets every stored value, after asking once", async () => {
+    env.store.bannerState = { "www.reddit.com": { filteredShownAt: 1 } };
+    env.store.settings = { ...LEGACY_STORED_SETTINGS, darkMode: true, siteFeedCleanerOverrides: { "x.com": false } };
+    await import("./main");
+    await screen.findByText("Cocoon Settings");
+
+    await userEvent.click(await screen.findByRole("button", { name: "Reset Cocoon" }));
+    expect(stored().darkMode).toBe(true);
+    await userEvent.click(await screen.findByRole("button", { name: "Keep my settings" }));
+    expect(stored().darkMode).toBe(true);
+
+    await userEvent.click(await screen.findByRole("button", { name: "Reset Cocoon" }));
+    await userEvent.click(await screen.findByRole("button", { name: "Yes, reset everything" }));
+
+    await vi.waitFor(() => expect(env.store.settings).toEqual(DEFAULT_SETTINGS));
+    expect(env.store.bannerState).toBeUndefined();
+    expect(env.chrome.tabs.sendMessage).toHaveBeenCalled();
   });
 
   it("removing a domain rule moves the profile to custom, like every other manual edit", async () => {

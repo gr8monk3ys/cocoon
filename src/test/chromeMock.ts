@@ -16,8 +16,8 @@ export interface ChromeMock {
   chrome: typeof chrome;
   /** Live view of storage: assert on it after the code under test writes. */
   store: Record<string, unknown>;
-  /** Delivers a message to whatever `runtime.onMessage` listener registered. */
-  send(message: unknown): void;
+  /** Delivers a message to whatever `runtime.onMessage` listener registered; returns its reply. */
+  send(message: unknown): unknown;
   /** Fires an alarm at whatever `alarms.onAlarm` listener registered. */
   fireAlarm(name: string): void;
 }
@@ -25,7 +25,8 @@ export interface ChromeMock {
 export function createChromeMock(options: ChromeMockOptions = {}): ChromeMock {
   const store: Record<string, unknown> = { ...options.store };
   const tabs = options.tabs ?? [{ id: 1, url: "https://reddit.com/r/test" }];
-  let messageListener: ((message: unknown) => void) | null = null;
+  type MessageListener = (message: unknown, sender: unknown, sendResponse: (reply: unknown) => void) => void;
+  let messageListener: MessageListener | null = null;
   let alarmListener: ((alarm: { name: string }) => void) | null = null;
   type StorageListener = (changes: Record<string, chrome.storage.StorageChange>, areaName: string) => void;
   const storageListeners = new Set<StorageListener>();
@@ -42,6 +43,13 @@ export function createChromeMock(options: ChromeMockOptions = {}): ChromeMock {
           );
           Object.assign(store, value);
           storageListeners.forEach((listener) => listener(changes, "local"));
+        }),
+        clear: vi.fn(async () => {
+          const changes = Object.fromEntries(Object.entries(store).map(([key, oldValue]) => [key, { oldValue }]));
+          for (const key of Object.keys(store)) {
+            delete store[key];
+          }
+          storageListeners.forEach((listener) => listener(changes, "local"));
         })
       },
       onChanged: {
@@ -55,7 +63,7 @@ export function createChromeMock(options: ChromeMockOptions = {}): ChromeMock {
     },
     runtime: {
       onMessage: {
-        addListener: vi.fn((cb: (message: unknown) => void) => {
+        addListener: vi.fn((cb: MessageListener) => {
           messageListener = cb;
         })
       },
@@ -77,7 +85,11 @@ export function createChromeMock(options: ChromeMockOptions = {}): ChromeMock {
   return {
     chrome: chromeMock,
     store,
-    send: (message: unknown) => messageListener?.(message),
+    send: (message: unknown) => {
+      let reply: unknown;
+      messageListener?.(message, {}, (value) => (reply = value));
+      return reply;
+    },
     fireAlarm: (name: string) => alarmListener?.({ name })
   };
 }

@@ -6,7 +6,7 @@ import type { HostRules } from "./types";
 export const FACEBOOK_RULES: HostRules = {
   host: "facebook.com",
   pages: {
-    reels: ["/reel"],
+    reels: ["/reel", "/reels"],
     stories: ["/stories"],
     watch: ["/watch"]
   },
@@ -39,7 +39,8 @@ export const FACEBOOK_RULES: HostRules = {
       id: "facebook.storiesRow",
       label: "Stories row",
       intensity: "none",
-      selector: 'div[aria-label="Stories"]'
+      selector: 'div[aria-label="Stories"]',
+      expectedOn: ["home"]
     },
     {
       id: "facebook.stories",
@@ -52,7 +53,8 @@ export const FACEBOOK_RULES: HostRules = {
       id: "facebook.reelsLink",
       label: "Reels links",
       intensity: "none",
-      selector: 'a[href^="/reel"]'
+      selector: 'a[href^="/reel"]',
+      expectedOn: ["home"]
     },
     {
       id: "facebook.reels",

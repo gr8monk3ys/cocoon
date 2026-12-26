@@ -39,9 +39,18 @@ export function applyProfile(profile: CocoonProfile, current?: CocoonSettings): 
   };
 }
 
+/**
+ * The key in a hostname-keyed record that covers `hostname`: an entry for
+ * "instagram.com" covers "www.instagram.com", and the most specific one wins.
+ */
+function coveringKey(record: Record<string, unknown>, hostname: string): string | undefined {
+  const labels = normalizeHostname(hostname).split(".");
+  return labels.map((_, i) => labels.slice(i).join(".")).find((key) => Object.hasOwn(record, key));
+}
+
 export function getFeedIntensityForHost(settings: CocoonSettings, hostname: string): FeedIntensity {
-  const normalized = normalizeHostname(hostname);
-  const override = settings.siteFeedCleanerOverrides[normalized];
+  const key = coveringKey(settings.siteFeedCleanerOverrides, hostname);
+  const override = key === undefined ? undefined : settings.siteFeedCleanerOverrides[key];
   if (override === true) {
     // Per-site "enable" must never clean less than the global setting:
     // upgrade only when the global default is "full" (off).
@@ -74,6 +83,12 @@ export function removeSiteFeedCleanerOverride(settings: CocoonSettings, hostname
   const nextOverrides = { ...settings.siteFeedCleanerOverrides };
   delete nextOverrides[normalized];
   return { ...settings, siteFeedCleanerOverrides: nextOverrides };
+}
+
+/** Back to the global default: drops every override that covers `hostname`. */
+export function resetSiteFeedCleaner(settings: CocoonSettings, hostname: string): CocoonSettings {
+  const key = coveringKey(settings.siteFeedCleanerOverrides, hostname);
+  return key === undefined ? settings : resetSiteFeedCleaner(removeSiteFeedCleanerOverride(settings, key), hostname);
 }
 
 export function upsertDomainRule(
@@ -135,13 +150,10 @@ export function getAdaptiveProfileSuggestion(
     return null;
   }
 
-  // A rule for "instagram.com" covers "www.instagram.com"; the most specific rule wins.
-  const labels = normalizeHostname(hostname).split(".");
-  for (let i = 0; i < labels.length; i++) {
-    const domainProfile = settings.adaptive.domainRules[labels.slice(i).join(".")];
-    if (domainProfile) {
-      return domainProfile;
-    }
+  const key = coveringKey(settings.adaptive.domainRules, hostname);
+  const domainProfile = key === undefined ? undefined : settings.adaptive.domainRules[key];
+  if (domainProfile) {
+    return domainProfile;
   }
 
   const hour = now.getHours();
@@ -190,22 +202,20 @@ export function applyScenario(
   return { ...patched, activeScenario: { type, expiresAt, previous } };
 }
 
+/** Ends a scenario, restoring the pre-scenario settings if we captured them. */
+export function endScenario(settings: CocoonSettings): CocoonSettings {
+  return settings.activeScenario
+    ? { ...settings, ...settings.activeScenario.previous, activeScenario: null }
+    : settings;
+}
+
 export function clearExpiredScenario(settings: CocoonSettings, now: number = Date.now()): CocoonSettings {
   const scenario = settings.activeScenario;
   if (!scenario?.expiresAt) {
     return settings;
   }
 
-  if (now < scenario.expiresAt) {
-    return settings;
-  }
-
-  // Expired: restore the pre-scenario settings if we captured them.
-  if (scenario.previous) {
-    return { ...settings, ...scenario.previous, activeScenario: null };
-  }
-
-  return { ...settings, activeScenario: null };
+  return now < scenario.expiresAt ? settings : endScenario(settings);
 }
 
 function migrateSettings(raw: Partial<CocoonSettings> | undefined): CocoonSettings {
@@ -257,4 +267,10 @@ export async function commitSettings(next: CocoonSettings): Promise<CocoonSettin
   await saveSettings(settings);
   await broadcastSettings(settings);
   return settings;
+}
+
+/** Forgets everything Cocoon has stored, banner history included, and starts from the defaults. */
+export async function resetEverything(): Promise<CocoonSettings> {
+  await settingsStore.clearAll();
+  return commitSettings(DEFAULT_SETTINGS);
 }

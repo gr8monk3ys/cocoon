@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "Cocoon",
-  "description": "Privacy-first browsing support for neurodivergent and mental health needs.",
+  "description": "Privacy-first browsing support for neurodivergent and mental-health needs — calm feeds, sensory controls, and a grounding tool.",
   "version": "1.0.0",
   "icons": {
     "16": "icons/icon-16.png",

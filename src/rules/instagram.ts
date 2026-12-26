@@ -9,7 +9,7 @@ export const INSTAGRAM_RULES: HostRules = {
     reels: ["/reels"],
     explore: ["/explore"],
     stories: ["/stories"],
-    post: ["/p/"]
+    post: ["/p"]
   },
   rules: [
     {
@@ -45,7 +45,8 @@ export const INSTAGRAM_RULES: HostRules = {
       id: "instagram.reelsLink",
       label: "Reels navigation link",
       intensity: "none",
-      selector: 'a[href^="/reels"]'
+      selector: 'a[href^="/reels"]',
+      expectedOn: ["home"]
     },
     {
       id: "instagram.reels",
@@ -58,7 +59,8 @@ export const INSTAGRAM_RULES: HostRules = {
       id: "instagram.exploreLink",
       label: "Explore navigation link",
       intensity: "none",
-      selector: 'a[href^="/explore"]'
+      selector: 'a[href^="/explore"]',
+      expectedOn: ["home"]
     },
     {
       id: "instagram.explore",

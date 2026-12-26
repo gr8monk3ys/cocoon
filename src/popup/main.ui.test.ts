@@ -99,6 +99,30 @@ describe("popup controls persist through the one write path", () => {
     await vi.waitFor(() => expect(stored().siteFeedCleanerOverrides).toEqual({}));
   });
 
+  it("says so when the grounding tool cannot open on this page", async () => {
+    await bootWith(LEGACY_STORED_SETTINGS);
+    vi.mocked(env.chrome.tabs.sendMessage).mockRejectedValue(new Error("Receiving end does not exist."));
+
+    await userEvent.click(await screen.findByRole("button", { name: "Open grounding tool" }));
+
+    expect((await screen.findByRole("alert")).textContent).toContain("reload");
+  });
+
+  it("shows the running scenario and can end it early", async () => {
+    await bootWith(LEGACY_STORED_SETTINGS);
+    expect(screen.queryByRole("button", { name: "End now" })).toBeNull();
+
+    await userEvent.click(await screen.findByRole("button", { name: "Focus session" }));
+    expect((await screen.findByText(/is on until/)).textContent).toContain("Focus session");
+    expect(stored().feedIntensity).toBe("none");
+
+    await userEvent.click(screen.getByRole("button", { name: "End now" }));
+    await vi.waitFor(() => expect(stored().activeScenario).toBeNull());
+    expect(stored().profile).toBe("adhd");
+    expect(stored().feedIntensity).toBe("limited");
+    expect(screen.queryByText(/is on until/)).toBeNull();
+  });
+
   it("a scenario button records an active scenario with an expiry", async () => {
     await bootWith(LEGACY_STORED_SETTINGS);
 
