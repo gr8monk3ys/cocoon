@@ -39,45 +39,9 @@ const CHROME_CANDIDATES = [
 const WIDTH = 1280;
 const HEIGHT = 800;
 
-/**
- * The extension pages call chrome.* on load, so they cannot render in a plain
- * browser. This stub is injected BEFORE the module script — injecting after
- * would be too late, the app has already thrown.
- *
- * It also pins the light palette. Screenshots must not depend on whatever
- * colour scheme the machine running this script happens to use.
- */
-const STUB = `    <script>
-      const store = {};
-      window.chrome = {
-        storage: { local: {
-          get: () => Promise.resolve(store),
-          set: (v) => { Object.assign(store, v); return Promise.resolve(); }
-        }},
-        tabs: {
-          query: () => Promise.resolve([{ id: 1, url: "https://x.com/home" }]),
-          sendMessage: () => Promise.resolve()
-        },
-        runtime: { sendMessage: () => Promise.resolve(), lastError: null },
-        alarms: { create: () => {}, clear: () => {} }
-      };
-      document.documentElement.style.colorScheme = "light";
-      addEventListener("DOMContentLoaded", () => {
-        const s = document.documentElement.style;
-        Object.entries({
-          "--cocoon-ink": "#20264a", "--cocoon-muted": "#5a6180",
-          "--cocoon-bg": "#ffffff", "--cocoon-surface": "#ffffff",
-          "--cocoon-border": "#d8dcef", "--cocoon-field": "#ffffff",
-          "--cocoon-primary": "#3b4ac4", "--cocoon-primary-soft": "#eef1fe",
-          "--cocoon-primary-soft-border": "#c7cdf4", "--cocoon-focus": "#636efa",
-          "--cocoon-teal-ink": "#17706b", "--cocoon-btn-bg": "#3b4ac4",
-          "--cocoon-btn-ink": "#ffffff",
-          "--cocoon-chevron": "url(\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5 6 6.5 11 1.5' fill='none' stroke='%235a6180' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\\")",
-          "--cocoon-check": "url(\\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='10' viewBox='0 0 12 10'%3E%3Cpath d='M1 5.2 4.3 8.5 11 1.5' fill='none' stroke='%23ffffff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E\\")"
-        }).forEach(([k, v]) => s.setProperty(k, v));
-      });
-    </script>
-`;
+// Injected BEFORE the module script — injecting after would be too late, the
+// app has already thrown.
+const STUB = `    <script>${readFileSync(join(ROOT, "scripts", "screenshot-stub.js"), "utf8")}</script>\n`;
 
 /** Marketing frame. Deliberately mirrors the shipped design system: one silk
  *  thread stub, letterspaced eyebrow, no boxed cards. A frame styled the old
