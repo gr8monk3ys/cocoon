@@ -21,7 +21,8 @@ unsupported sites; never removes anything the user navigated to deliberately.
 the extension does. Nothing hides at `full`.
 
 **Override** — a per-site decision that beats the global intensity, stored
-under a normalized hostname. Enabling a site can only ever clean *more* than
+under a normalized hostname. One for `reddit.com` covers `www.reddit.com`; the
+most specific wins. Enabling a site can only ever clean *more* than
 the global setting, never less.
 
 **Profile** — a named bundle of settings (ADHD, Autism, Anxiety, Custom). Any
@@ -29,7 +30,7 @@ manual edit moves the profile to `custom`; that rule lives in `manualEdit`.
 
 **Scenario** — a timed profile (Focus, Low stimulation, Calm reset, Social
 guardrails) that snapshots the settings it replaced and restores them when it
-expires.
+expires or the user ends it.
 
 **Grounding overlay** — the motion-free breathing timer and 5-4-3-2-1 flow.
 
@@ -54,8 +55,10 @@ heading) and stamps `data-cocoon-unit`, which the generated CSS then hides.
 **Rot** — a rule that stopped matching because the site changed its markup.
 *Total* rot (nothing matches) becomes a user-facing banner. *Partial* rot (some
 selectors dead, others alive) goes to the console only: the feed is still
-hidden, so a banner would be noise, and unnecessary banners are the wrong thing
-to hand someone using a calm-focused extension.
+hidden, so a banner would be noise. An opened post has no feed, so its absence
+there is not rot: a rule's `expectedOn` (or its `paths`) says where to look.
+Unnecessary banners are the wrong thing to hand someone using a calm-focused
+extension.
 
 ## The architecture
 

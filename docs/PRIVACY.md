@@ -1,47 +1,59 @@
 # Cocoon Privacy Policy
 
-_Last updated: 2026-02-11_
+The published copy is [`privacy/index.html`](privacy/index.html); change both together.
+
+_Last updated: 2026-12-26_
 
 ## Summary
 
-Cocoon is designed to process browsing-adaptation settings locally on your device.
-
-- We do **not** run third-party advertising trackers.
-- We do **not** transmit your browsing content to cloud services in this release.
-- We store extension settings in `chrome.storage.local`.
+- Cocoon has no accounts, no analytics, no advertising and no server.
+- It makes no network requests. Nothing you do or see is sent anywhere.
+- What it remembers stays in `chrome.storage.local`, on your device.
 
 ## Data we store
 
-Cocoon stores only user-configured settings such as:
+On your device only:
 
-- profile preset selection
-- sensory and feed-cleaner toggle state
-- grounding tool toggle state
-- per-site feed-cleaner overrides
+- your settings: profile preset, sensory and feed-cleaner choices, the grounding
+  tool toggle, per-site overrides, adaptive suggestion rules, and a running
+  scenario with the settings it will restore
+- notice history: for each supported site, when Cocoon first showed its "feed
+  filtered" notice and when you dismissed a "layout may have changed" notice, so
+  they are not repeated
 
-This data remains local to your browser profile.
+## What Cocoon reads but does not store
+
+- the address of the active tab, when you open the popup, to show the control for
+  that site
+- the pages of the supported sites, in your browser, to find and hide the feed
 
 ## Data we do not collect
 
 - No account registration data
 - No remote analytics events
-- No cloud storage of browsing content
-- No sale of personal information
+- No browsing content or history sent anywhere
+- No sale or sharing of personal information
+
+Cocoon's use of information complies with the Chrome Web Store User Data Policy,
+including the Limited Use requirements.
 
 ## Permissions usage
 
-Cocoon requests:
+- `storage`: to save the data above on your device
+- `activeTab`: to read the active tab's address when you open the popup
+- `alarms`: to end a timed scenario and restore your settings
+- host permissions for the supported social sites only, so the controls you choose
+  can be applied there
 
-- `storage`: to save your extension settings
-- `activeTab`: to read the active tab's URL for current-site controls when you open the popup
-- `alarms`: to automatically end timed scenario quick-switches and restore your baseline settings (no browsing data involved)
-- host permissions for supported social domains only, so content scripts can apply selected controls
+## Keeping and deleting your data
 
-## Security and retention
-
-- Settings persist until you remove the extension or clear extension storage.
-- You can reset settings from the options page.
+- Your data stays until you delete it.
+- Settings → **Your data** → **Reset Cocoon** erases all of it and goes back to the
+  defaults.
+- Removing the extension from Chrome deletes it too.
+- We hold no copy, so there is nothing for us to delete.
 
 ## Contact
 
-For privacy questions or deletion requests related to local settings behavior, open a support issue and include your extension version.
+Open an issue at <https://github.com/gr8monk3ys/cocoon/issues> and include your
+extension version. Issues are public: leave out anything personal.

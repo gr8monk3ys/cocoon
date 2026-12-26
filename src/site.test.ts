@@ -45,4 +45,12 @@ describe("the public site, as search and AI answer engines read it", () => {
     expect(llms.startsWith("# Cocoon\n")).toBe(true);
     expect(llms).toContain("Made by Lorenzo Scaturchio (https://lscaturchio.xyz)");
   });
+  it("makes the disclosures the Chrome Web Store asks of a privacy policy", () => {
+    const text = pages["/privacy/"].replace(/\s+/g, " ");
+    expect(text).toContain("Chrome Web Store User Data Policy, including the Limited Use requirements");
+    // The two kinds of data src/lib/store.ts keeps, and how to erase them.
+    expect(text).toContain("your settings:");
+    expect(text).toContain("notice history:");
+    expect(text).toContain("Reset Cocoon");
+  });
 });

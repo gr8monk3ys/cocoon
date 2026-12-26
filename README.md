@@ -22,13 +22,15 @@ those 7 hostnames.
 
 - **Feed cleaner** with three intensities: `full` (off), `limited` (the feed
   itself), `none` (feed plus Reels/Stories/Explore-style surfaces). Per-site
-  overrides. A banner tells you if a site's layout changed and nothing matched.
+  overrides; one for `reddit.com` covers `www.reddit.com` too. A banner tells you
+  if a site's layout changed and nothing matched.
 - **Profiles**: ADHD, Autism, Anxiety and Custom presets
   (`docs/PROFILE_RATIONALE.md` explains each).
 - **Sensory controls**: colour-inversion dark mode and reduced motion.
 - **Grounding overlay**: a motion-free breathing timer plus a 5-4-3-2-1 flow.
 - **Scenarios**: Focus / Low stimulation / Calm reset / Social guardrails on a
-  15/30/60-minute timer that restores your baseline when it ends.
+  15/30/60-minute timer that restores your baseline when it ends, or when you
+  end it early.
 
 ## Design: rules → CSS, fixture-tested
 
@@ -49,8 +51,8 @@ only module that then touches the page. Path-scoped rules are gated on a
 `data-cocoon-path` attribute stamped on `<html>` and re-stamped as the SPA
 navigates, so an opened Instagram post is never hidden by the home-feed rule.
 The same plan drives the selector-rot check (rules flagged `mayBeAbsent` are
-excused), the manifest host-permission consistency test, and the e2e suite:
-`e2e/fixtures/<host>.html` mirrors each site's live markup, and `npm run e2e`
+excused, and `expectedOn` names the pages a feed lives on), the manifest
+host-permission consistency test, and the e2e suite: `e2e/fixtures/<host>.html` mirrors each site's live markup, and `npm run e2e`
 checks every rule matches its fixture,
 the generated CSS parses in Chromium with zero dropped rules, and then loads
 the **built** extension into Chromium with each fixture served at the real
@@ -80,7 +82,7 @@ CI (`.github/workflows/ci.yml`) runs the same steps on every PR; CodeQL runs
 on push and monthly. Privacy policy and support pages are published from
 `docs/` to <https://cocoon.lscaturchio.xyz/privacy/> and
 <https://cocoon.lscaturchio.xyz/support/>; `docs/STORE_LISTING.md` is the
-store submission kit.
+store submission kit and the go-live checklist.
 
 ## Layout
 

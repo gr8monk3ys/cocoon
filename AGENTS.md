@@ -55,7 +55,7 @@ Single-context: `GLOSSARY.md` + `docs/adr/` at the repo root. See `docs/agents/d
 
 Cocoon is a Manifest V3 Chrome extension (React + TypeScript, built with
 Vite, tested with Vitest). See `README.md` for feature/architecture context
-and `docs/CI.md` for what CI actually runs.
+and `.github/workflows/ci.yml` for what CI actually runs.
 
 ## Setup
 
@@ -96,11 +96,10 @@ dependencies) before a change is considered complete.
 
 ## Notes for agents
 
-- No test/e2e browser harness beyond Vitest + `jsdom`/Testing Library; UI
-  behavior is covered by DOM-level interaction tests under `src/**/*.test.*`.
+- UI behavior is covered by DOM-level interaction tests (Vitest + `jsdom`/Testing
+  Library) under `src/**/*.test.*`; `e2e/` loads the built extension in Chromium.
 - Keep new/changed logic covered by a Vitest test in the same area as the
   code (see existing `*.test.ts`/`*.test.tsx` files for the pattern).
 - Manual QA items (cross-site selector checks, screen-reader passes) are
-  tracked in `README.md`'s launch checklist and `docs/DOMAIN_QA_TEMPLATE.md`
-  / `docs/ACCESSIBILITY_CHECKLIST.md` — these are not agent-runnable and are
-  out of scope for automated verification.
+  in the go-live checklist in `docs/STORE_LISTING.md` — these are not
+  agent-runnable and are out of scope for automated verification.

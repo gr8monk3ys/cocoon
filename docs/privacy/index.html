@@ -43,26 +43,32 @@
         </section>
 
         <section class="card">
-          <p class="meta">Last updated: 2026-02-14</p>
+          <p class="meta">Last updated: 2026-12-26</p>
           <h2>Summary</h2>
           <ul>
-            <li>We do not run third-party advertising trackers.</li>
-            <li>We do not transmit your browsing content to cloud services.</li>
-            <li>We store extension settings locally using <code>chrome.storage.local</code>.</li>
+            <li>Cocoon has no accounts, no analytics, no advertising and no server.</li>
+            <li>It makes no network requests. Nothing you do or see is sent anywhere.</li>
+            <li>What it remembers stays in <code>chrome.storage.local</code>, on your device.</li>
           </ul>
         </section>
 
         <section class="card">
           <h2>Data We Store</h2>
-          <p>Cocoon stores only user-configured settings such as:</p>
+          <p>On your device only:</p>
           <ul>
-            <li>profile preset selection</li>
-            <li>sensory and feed-cleaner toggle state</li>
-            <li>grounding tool toggle state</li>
-            <li>per-site feed-cleaner overrides</li>
-            <li>adaptive suggestion rules (if enabled)</li>
+            <li>your settings: profile preset, sensory and feed-cleaner choices, the grounding tool toggle, per-site overrides,
+              adaptive suggestion rules, and a running scenario with the settings it will restore</li>
+            <li>notice history: for each supported site, when Cocoon first showed its “feed filtered” notice and when you
+              dismissed a “layout may have changed” notice, so they are not repeated</li>
           </ul>
-          <p>This data remains local to your browser profile.</p>
+        </section>
+
+        <section class="card">
+          <h2>What Cocoon Reads but Does Not Store</h2>
+          <ul>
+            <li>the address of the active tab, when you open the popup, to show the control for that site</li>
+            <li>the pages of the supported sites, in your browser, to find and hide the feed</li>
+          </ul>
         </section>
 
         <section class="card">
@@ -70,42 +76,38 @@
           <ul>
             <li>No account registration data</li>
             <li>No remote analytics events</li>
-            <li>No cloud storage of browsing content</li>
-            <li>No sale of personal information</li>
+            <li>No browsing content or history sent anywhere</li>
+            <li>No sale or sharing of personal information</li>
           </ul>
+          <p>Cocoon's use of information complies with the Chrome Web Store User Data Policy, including the Limited Use
+            requirements.</p>
         </section>
 
         <section class="card">
           <h2>Permissions Usage</h2>
-          <p>Cocoon requests:</p>
           <ul>
-            <li><code>storage</code>: to save your extension settings</li>
-            <li><code>activeTab</code>: to read the active tab hostname when you open the popup (for current-site controls)</li>
-            <li>
-              <code>alarms</code>: to auto-expire timed scenario quick-switches and restore baseline settings (no browsing
-              content is sent anywhere)
-            </li>
-            <li>
-              host permissions for supported social domains only, so content scripts can apply selected controls on those
-              sites
-            </li>
+            <li><code>storage</code>: to save the data above on your device</li>
+            <li><code>activeTab</code>: to read the active tab's address when you open the popup</li>
+            <li><code>alarms</code>: to end a timed scenario and restore your settings</li>
+            <li>host permissions for the supported social sites only, so the controls you choose can be applied there</li>
           </ul>
         </section>
 
         <section class="card">
-          <h2>Security and Retention</h2>
+          <h2>Keeping and Deleting Your Data</h2>
           <ul>
-            <li>Settings persist until you remove the extension or clear extension storage.</li>
-            <li>You can reset settings from the options page.</li>
+            <li>Your data stays until you delete it.</li>
+            <li>Settings → <strong>Your data</strong> → <strong>Reset Cocoon</strong> erases all of it and goes back to the defaults.</li>
+            <li>Removing the extension from Chrome deletes it too.</li>
+            <li>We hold no copy, so there is nothing for us to delete.</li>
           </ul>
         </section>
 
         <section class="card">
           <h2>Contact</h2>
-          <p>
-            For privacy questions or deletion requests related to local settings behavior, see the
-            <a href="../support/">support page</a> and include your extension version.
-          </p>
+          <p>Open an issue on
+            <a href="https://github.com/gr8monk3ys/cocoon/issues">GitHub</a> and include your extension version. Issues are
+            public: leave out anything personal. The <a href="../support/">support page</a> says what else helps.</p>
         </section>
       </div>
     </main>

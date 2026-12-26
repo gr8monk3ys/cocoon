@@ -83,7 +83,8 @@ Use custom when:
 
 ## Known limitations
 
-- No profile currently adapts automatically to context or time-of-day.
+- Adapting to a site or time of day only goes as far as the rules you write under
+  Adaptive profile engine, and is off by default.
 - No dedicated dyslexia reading preset yet.
 - No language/tone interpretation helper yet (e.g., sarcasm support).
 

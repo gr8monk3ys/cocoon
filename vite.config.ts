@@ -15,6 +15,9 @@ export default defineConfig({
   build: {
     outDir: "dist",
     emptyOutDir: true,
+    // The polyfill is a fetch() Chrome never needs; without it the shipped
+    // bundle has no network code at all, as the store listing says.
+    modulePreload: { polyfill: false },
     rollupOptions: {
       // NOTE: the content script is intentionally NOT built here. MV3 injects
       // content scripts as classic scripts, so they cannot use the ES-module
