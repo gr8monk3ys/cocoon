@@ -3,6 +3,7 @@ import {
   applyProfile,
   applyScenario,
   clearExpiredScenario,
+  endScenario,
   getAdaptiveProfileSuggestion,
   getFeedIntensityForHost,
   isFeedCleanerEnabledForHost,
@@ -10,6 +11,7 @@ import {
   removeDomainRule,
   removeScheduleRule,
   removeSiteFeedCleanerOverride,
+  resetSiteFeedCleaner,
   updateSiteFeedCleanerOverride,
   upsertDomainRule,
   upsertScheduleRule
@@ -45,6 +47,24 @@ describe("site feed cleaner overrides", () => {
   it("uses per-site override when present", () => {
     const settings = updateSiteFeedCleanerOverride(applyProfile("adhd"), "youtube.com", false);
     expect(getFeedIntensityForHost(settings, "youtube.com")).toBe("full");
+  });
+
+  it("applies a bare-domain override to its subdomains, most specific one first", () => {
+    // Settings asks for "reddit.com"; the tab is on www.reddit.com.
+    const off = updateSiteFeedCleanerOverride(applyProfile("adhd"), "reddit.com", false);
+    expect(getFeedIntensityForHost(off, "www.reddit.com")).toBe("full");
+    expect(getFeedIntensityForHost(off, "notreddit.com")).toBe("limited");
+
+    const wwwOn = updateSiteFeedCleanerOverride(off, "www.reddit.com", true);
+    expect(getFeedIntensityForHost(wwwOn, "www.reddit.com")).toBe("limited");
+    expect(getFeedIntensityForHost(wwwOn, "old.reddit.com")).toBe("full");
+  });
+
+  it("resetting a site drops every override that covers it, and no other", () => {
+    let settings = updateSiteFeedCleanerOverride(applyProfile("adhd"), "reddit.com", false);
+    settings = updateSiteFeedCleanerOverride(settings, "www.reddit.com", false);
+    settings = updateSiteFeedCleanerOverride(settings, "youtube.com", false);
+    expect(resetSiteFeedCleaner(settings, "www.reddit.com").siteFeedCleanerOverrides).toEqual({ "youtube.com": false });
   });
 
   it("removes per-site override", () => {
@@ -232,6 +252,19 @@ describe("per-site override never cleans less than the global setting", () => {
     const base = { ...applyProfile("adhd"), feedIntensity: "full" as const };
     const settings = updateSiteFeedCleanerOverride(base, "reddit.com", true);
     expect(getFeedIntensityForHost(settings, "reddit.com")).toBe("limited");
+  });
+});
+
+describe("endScenario", () => {
+  it("restores the settings from before the scenario, without waiting for the timer", () => {
+    const base = { ...applyProfile("anxiety"), siteFeedCleanerOverrides: { "x.com": true } };
+    const ended = endScenario(applyScenario(base, "focus_session", 60));
+    expect(ended).toEqual(base);
+  });
+
+  it("leaves settings alone when no scenario is on", () => {
+    const base = applyProfile("adhd");
+    expect(endScenario(base)).toBe(base);
   });
 });
 

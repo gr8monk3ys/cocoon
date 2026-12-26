@@ -14,17 +14,19 @@ export async function broadcastSettings(settings: CocoonSettings): Promise<void>
   await Promise.allSettled(sends);
 }
 
-export async function openGroundingInActiveTab(): Promise<void> {
+/** Resolves to whether the overlay opened, so the popup can say so when it did not. */
+export async function openGroundingInActiveTab(): Promise<boolean> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (typeof tab?.id !== "number") {
-    return;
+    return false;
   }
 
   try {
-    await chrome.tabs.sendMessage(tab.id, { type: "COCOON_OPEN_GROUNDING" });
+    return (await chrome.tabs.sendMessage(tab.id, { type: "COCOON_OPEN_GROUNDING" })) === true;
   } catch {
     // Active tab has no content script (chrome:// page, new tab, unsupported
-    // domain). Nothing to open there; ignore rather than rejecting.
+    // domain, or a tab opened before Cocoon was installed).
+    return false;
   }
 }
 

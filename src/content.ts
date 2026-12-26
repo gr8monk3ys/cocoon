@@ -36,13 +36,14 @@ function watchNavigation(): void {
   window.setInterval(check, 750);
 }
 
-chrome.runtime.onMessage.addListener((message: CocoonMessage) => {
+chrome.runtime.onMessage.addListener((message: CocoonMessage, _sender, sendResponse) => {
   if (message.type === "COCOON_APPLY_SETTINGS") {
     apply(message.payload);
   }
 
   if (message.type === "COCOON_OPEN_GROUNDING" && currentSettings?.enableGroundingTool) {
     openGroundingOverlay();
+    sendResponse(true);
   }
 });
 

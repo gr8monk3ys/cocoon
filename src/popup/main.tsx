@@ -5,22 +5,25 @@ import {
   applyProfile,
   applyScenario,
   commitSettings,
+  endScenario,
   getAdaptiveProfileSuggestion,
   isFeedCleanerEnabledForHost,
   getSettings,
   manualEdit,
   normalizeHostname,
-  removeSiteFeedCleanerOverride,
+  resetSiteFeedCleaner,
   updateSiteFeedCleanerOverride
 } from "../lib/settings";
 import { getActiveTabHostname, openGroundingInActiveTab } from "../lib/messages";
 import type { CocoonProfile, CocoonSettings, FeedIntensity, ScenarioType } from "../lib/types";
+import { ActiveScenarioNote } from "../ui/ActiveScenario";
 import { SCENARIOS, SCENARIO_DURATIONS } from "../ui/scenarios";
 import "../ui/theme.css";
 
 function PopupApp(): React.JSX.Element {
   const [settings, setSettings] = useState<CocoonSettings | null>(null);
   const [activeHostname, setActiveHostname] = useState<string | null>(null);
+  const [groundingFailed, setGroundingFailed] = useState(false);
   const [scenarioMinutes, setScenarioMinutes] = useState<number>(30);
 
   useEffect(() => {
@@ -93,7 +96,7 @@ function PopupApp(): React.JSX.Element {
       return;
     }
 
-    await update(manualEdit(removeSiteFeedCleanerOverride(settings, activeHostname)));
+    await update(manualEdit(resetSiteFeedCleaner(settings, activeHostname)));
   };
 
   const activeSiteSupported = Boolean(activeHostname && supportsFeedCleaner(activeHostname));
@@ -153,6 +156,7 @@ function PopupApp(): React.JSX.Element {
 
       <section className="card">
         <h2>Scenario quick-switches</h2>
+        <ActiveScenarioNote settings={settings} onEnd={() => void update(endScenario(settings))} />
         <label className="field">
           Scenario length
           <select value={scenarioMinutes} onChange={(event) => setScenarioMinutes(Number(event.target.value))}>
@@ -195,11 +199,17 @@ function PopupApp(): React.JSX.Element {
       <button
         type="button"
         className="btn btn-primary btn-block"
-        onClick={() => void openGroundingInActiveTab()}
+        onClick={() => void openGroundingInActiveTab().then((opened) => setGroundingFailed(!opened))}
         disabled={!settings.enableGroundingTool}
       >
         Open grounding tool
       </button>
+      {groundingFailed && (
+        <p className="field-error" role="alert">
+          The grounding tool opens on supported sites, such as reddit.com. If this tab is on one, reload it and try
+          again.
+        </p>
+      )}
       <button type="button" className="btn btn-block" onClick={() => void chrome.runtime.openOptionsPage()}>
         Open full settings
       </button>
