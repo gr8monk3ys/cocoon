@@ -1,47 +1,60 @@
 # Cocoon
 
-Chrome extension that hides algorithmic feeds and lowers sensory load on the
-sites that need it most. Not yet on the Chrome Web Store — load it unpacked
-(below).
+A Chrome extension that takes the feed out of social media and leaves the rest. You can still search, open a post, or read a message. The endless part is gone.
 
-It covers 7 hostnames across 6 sites: x.com / twitter.com, facebook.com,
-instagram.com, youtube.com, reddit.com and tiktok.com. Instagram and Facebook
-got their rules from [feedless](https://github.com/gr8monk3ys/feedless), a
-Meta-only extension that was merged into this one and archived: at the
-strongest setting they now also hide Reels, Stories, Explore/Watch and the
-suggestion rails, and Facebook's feed is found by its screen-reader heading
-because Facebook dropped `role="feed"` in 2026. Everything runs on the device:
-no accounts, no analytics, no network requests, host permissions limited to
-those 7 hostnames.
+[Site](https://cocoon.lscaturchio.xyz/) · [Privacy](https://cocoon.lscaturchio.xyz/privacy/) · [Support](https://cocoon.lscaturchio.xyz/support/)
 
-<p align="center">
-  <img src="docs/assets/store/screenshot-popup.png" alt="Cocoon popup: profile presets, feed intensity, current-site override" width="640" />
-</p>
+![The Cocoon popup: a profile menu set to ADHD, feed intensity set to Limited, switches for dark mode, reduced motion and the grounding overlay, and four timed scenarios](docs/assets/store/screenshot-popup.png)
+
+It works on X, Facebook, Instagram, YouTube, Reddit and TikTok, and asks Chrome for access to no other site. No account, no analytics, no network requests. Your settings stay in your browser.
+
+Extensions like this one break quietly: a site changes its layout and the feed comes back. When Cocoon finds nothing to hide where a feed should be, it says so on the page.
+
+## Install
+
+It is not in the Chrome Web Store yet, so you build it. You need Node and Chrome.
+
+```bash
+git clone https://github.com/gr8monk3ys/cocoon.git
+cd cocoon
+npm install && npm run build
+```
+
+Open `chrome://extensions`, turn on **Developer mode**, press **Load unpacked** and pick the `dist/` folder. Reload any of the six sites you already had open.
 
 ## What it does
 
-- **Feed cleaner** with three intensities: `full` (off), `limited` (the feed
-  itself), `none` (feed plus Reels/Stories/Explore-style surfaces). Per-site
-  overrides; one for `reddit.com` covers `www.reddit.com` too. A banner tells you
-  if a site's layout changed and nothing matched.
-- **Profiles**: ADHD, Autism, Anxiety and Custom presets
-  (`docs/PROFILE_RATIONALE.md` explains each).
-- **Sensory controls**: colour-inversion dark mode and reduced motion.
-- **Grounding overlay**: a motion-free breathing timer plus a 5-4-3-2-1 flow.
-- **Scenarios**: Focus / Low stimulation / Calm reset / Social guardrails on a
-  15/30/60-minute timer that restores your baseline when it ends, or when you
-  end it early.
+- **Feed intensity.** Full leaves the site alone. Limited hides the main feed. None also hides Reels, Shorts, Stories, Explore and the suggestion rails, where a site has them. You can switch the cleaner off for one site.
+- **Profiles.** ADHD, Autism, Anxiety and Custom. They are starting points, not treatment, and [the reasons behind each one](docs/PROFILE_RATIONALE.md) are written down.
+- **Less to look at.** Reduced motion, and a dark mode that inverts colours. For proper dark themes use Dark Reader.
+- **Grounding.** A breathing timer with no animation, and the 5-4-3-2-1 exercise, one click away.
+- **Scenarios.** Focus, Low stimulation, Calm reset and Social guardrails, for 15, 30 or 60 minutes. Your own settings come back when the time is up.
+- **Suggestions**, off by default. Cocoon can suggest a profile by site or by hour.
 
-## Design: rules → CSS, fixture-tested
+## Limits
 
-`src/rules/<host>.ts` is the single source of truth. Each host lists rules
-with a selector (or a text-anchored marker for surfaces CSS cannot tell
-apart), the gentlest intensity that enables it, and optionally the page kinds
-it applies to:
+- Everything runs on those six sites only, the dark mode and the grounding tool included.
+- A redesign can still break a rule until I fix it. If you see the notice, please [open an issue](https://github.com/gr8monk3ys/cocoon/issues).
+- Cocoon is not medical care. If you are in crisis, contact your local emergency services or crisis line.
+
+## How a feed gets hidden
+
+Each site has one short file of rules in [`src/rules/`](src/rules). A rule is a selector, the gentlest intensity that switches it on, and the kinds of page it applies to:
 
 ```ts
-{ id: "instagram.feedPosts", intensity: "limited", selector: "main article", paths: ["home"] }
+{
+  id: "instagram.feedPosts",
+  label: "Home feed posts",
+  intensity: "limited",
+  selector: "main article",
+  paths: ["home"]
+}
 ```
+
+`paths` is why a post you opened yourself stays visible. The same files drive the stylesheet, the layout check, the permissions test and the end-to-end tests, so there is one place to fix when a site changes.
+
+<details>
+<summary>From rules to the page, and how it is tested</summary>
 
 From that list `planPage` (`src/lib/pagePlan.ts`) computes a **page plan** —
 one pure call that resolves the host, applies any per-site override,
@@ -60,31 +73,12 @@ host URL and asserts the feed is actually hidden. Fixtures are hand-written
 snapshots, so they catch bad rule edits; live drift is what the in-page banner
 is for.
 
-## Install (unpacked)
+The Instagram and Facebook rules came from [feedless](https://github.com/gr8monk3ys/feedless), a Meta-only extension that was merged into this one and archived. Facebook's feed is found by its screen-reader heading, because Facebook dropped `role="feed"` in 2026.
 
-```bash
-npm install && npm run build
-```
+</details>
 
-Open `chrome://extensions`, enable **Developer mode**, **Load unpacked**,
-pick `dist/`.
-
-## Develop
-
-```bash
-npm run check   # lint, unit tests, typecheck + build, e2e, prod-dep audit
-npm test        # vitest only
-npm run e2e     # playwright: fixtures + built extension (needs `npm run build`)
-npm run package:extension   # zip dist/ for the store
-```
-
-CI (`.github/workflows/ci.yml`) runs the same steps on every PR; CodeQL runs
-on push and monthly. Privacy policy and support pages are published from
-`docs/` to <https://cocoon.lscaturchio.xyz/privacy/> and
-<https://cocoon.lscaturchio.xyz/support/>; `docs/STORE_LISTING.md` is the
-store submission kit and the go-live checklist.
-
-## Layout
+<details>
+<summary>Source layout</summary>
 
 - `public/manifest.json` — MV3 manifest; hosts must match `src/rules`
 - `src/rules/` — per-host feed rules (the thing to edit when a site changes)
@@ -98,9 +92,21 @@ store submission kit and the go-live checklist.
 - `src/popup/`, `src/options/` — React UIs
 - `e2e/` — fixtures and Playwright specs
 
-`GLOSSARY.md` defines the domain terms used throughout (intensity, override,
-page kind, marker, rot, page plan, commit).
+[GLOSSARY.md](GLOSSARY.md) defines the words used in the code: intensity, override, page kind, marker, rot, page plan, commit.
+
+</details>
+
+## Development
+
+```bash
+npm run check               # lint, types, import boundaries, unit tests, build, e2e, audit
+npm test                    # unit tests only
+npm run e2e                 # Playwright, on fixtures and the built extension; build first
+npm run package:extension   # zip dist/ for the store
+```
+
+CI runs the same steps on every pull request. [docs/STORE_LISTING.md](docs/STORE_LISTING.md) has the store submission and the go-live checklist.
 
 ## License
 
-MIT
+GPL-3.0, see [LICENSE](LICENSE). Made by [Lorenzo Scaturchio](https://lscaturchio.xyz).
